@@ -3,7 +3,7 @@ layout: default
 title: HTB - Cap Writeup
 ---
 
-# [HTB] DubleTake — Makine Çözümü
+# [HTB] DoubleTake — Makine Çözümü
 
 | Özellik | Detay | 
 | :--- | :--- | 
