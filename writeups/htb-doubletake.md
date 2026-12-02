@@ -1,3 +1,4 @@
+Markdown
 ---
 layout: default
 title: Hack The Box - DoubleTake Write-Up
@@ -84,6 +85,7 @@ int main() {
     }
     return 0;
 }
+
 Alpine ortamında harici kütüphane bağımlılığı oluşmaması için kod statik olarak derlendi ve konteynerdeki /usr/bin/xz yolunu hedef alacak şekilde arşivlendi:
 
 Bash
@@ -105,4 +107,5 @@ Bash
 id
 # uid=0(root) gid=0(root)
 cat /root/root.txt
+
 ← Ana Sayfaya Dön
