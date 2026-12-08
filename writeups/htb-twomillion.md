@@ -12,7 +12,7 @@ Bu çözümde öncelikle davet kodu mekanizması incelenerek web uygulamasına k
 | Özellik | Detay |
 | :--- | :--- |
 | **Platform** | Hack The Box (Retired) |
-| **Hedef IP** | `10.129.x.x` |
+| **Hedef IP** | `10.129.229.174` |
 | **Alan Adı** | `2million.htb` |
 | **İşletim Sistemi** | Linux |
 | **Zorluk** | Easy |
@@ -26,7 +26,7 @@ Bu çözümde öncelikle davet kodu mekanizması incelenerek web uygulamasına k
 Bir sızma testinde ilk aşama, hedef sistemin dışarıya açık servislerini ve saldırı yüzeyini belirlemektir. Bu nedenle OpenVPN bağlantısı kurulduktan sonra hedef IP üzerinde Nmap ile kapsamlı port taraması gerçekleştirildi.
 
 ```bash
-nmap -sC -sV -p- --min-rate 5000 -oN nmap_initial.txt TARGET_IP
+nmap -sC -sV -p- --min-rate 5000 -oN nmap_initial.txt 10.129.229.174
 ```
 
 Kullanılan parametreler:
@@ -59,7 +59,7 @@ sudo nano /etc/hosts
 Dosyanın sonuna aşağıdaki kayıt eklendi:
 
 ```text
-TARGET_IP    2million.htb
+10.129.229.174    2million.htb
 ```
 
 Ardından tarayıcı üzerinden aşağıdaki adrese erişildi:
@@ -354,7 +354,7 @@ Bir kullanıcının aynı parolayı birden fazla serviste kullanması, tek bir s
 Elde edilen bilgiler SSH servisinde test edildi.
 
 ```bash
-ssh admin@TARGET_IP
+ssh admin@10.129.229.174
 ```
 
 Kimlik bilgilerinin geçerli olduğu doğrulandı ve `admin` kullanıcısı olarak SSH bağlantısı sağlandı.
@@ -418,7 +418,7 @@ Zafiyeti test etmek için aşağıdaki PoC deposu kullanıldı:
 Exploit dosyaları yerel makinede hazırlandıktan sonra hedef sisteme aktarıldı.
 
 ```bash
-scp -r CVE-2023-0386 admin@TARGET_IP:/tmp/
+scp -r CVE-2023-0386 admin@10.129.229.174:/tmp/
 ```
 
 Ardından hedef makinede exploit dizinine geçildi:
