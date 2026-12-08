@@ -10,3 +10,4 @@ Web uygulama güvenliği, zafiyet analizi ve makine çözümleri arşivi.
 | :--- | :---: | :---: | :--- |
 | [Cap](./writeups/htb-cap.md) | Linux | Easy | IDOR, Cleartext Credentials, Linux Capabilities |
 | [DoubleTake](./writeups/htb-doubletake.md) | Linux | Easy | OpenSSH Auth Bypass, Credential Extraction, Docker Container Escape |
+| [TwoMillion](./writeups/htb-twomillion.md) | Linux | Easy | API Enumeration, Mass Assignment, Command Injection, OverlayFS |
