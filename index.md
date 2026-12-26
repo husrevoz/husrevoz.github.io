@@ -1,4 +1,8 @@
 ---
+layout: default
+title: Home
+---
+
 
 \<div class="hero">   \<div class="hero-label">     \<span class="status-dot">\</span>     SECURITY RESEARCH \&amp; DEVELOPMENT   \</div>
 
