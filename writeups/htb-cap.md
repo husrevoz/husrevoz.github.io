@@ -1,34 +1,14 @@
 ---
-layout: default
-title: HTB - Cap
----
 
-<div class="writeup-header">
-  <span class="section-index">HACK THE BOX / RETIRED MACHINE</span>
-  <h1>Cap<span style="color: var(--accent)">.</span></h1>
-  <p>IDOR · Credential Exposure · Linux Capabilities</p>
-</div>
+\<div class="writeup-header">
+&#x20; \<span class="section-index">HACK THE BOX / RETIRED MACHINE\</span>
+&#x20; \<h1>Cap\<span style="color: var(--accent)">.\</span>\</h1>
+&#x20; \<p>IDOR · Credential Exposure · Linux Capabilities\</p>
+\</div>
 
-<div class="machine-info">
-  <div class="info-item">
-    <span>PLATFORM</span>
-    <strong>Hack The Box</strong>
-  </div>
-  <div class="info-item">
-    <span>OS</span>
-    <strong>Linux</strong>
-  </div>
-  <div class="info-item">
-    <span>DIFFICULTY</span>
-    <strong class="accent-text">EASY</strong>
-  </div>
-  <div class="info-item">
-    <span>TARGET IP</span>
-    <strong>10.129.213.109</strong>
-  </div>
-</div>
+\<div class="machine-info">   \<div class="info-item">     \<span>PLATFORM\</span>     \<strong>Hack The Box\</strong>   \</div>   \<div class="info-item">     \<span>OS\</span>     \<strong>Linux\</strong>   \</div>   \<div class="info-item">     \<span>DIFFICULTY\</span>     \<strong class="accent-text">EASY\</strong>   \</div>   \<div class="info-item">     \<span>TARGET IP\</span>     \<strong>10.129.213.109\</strong>   \</div> \</div>
 
-<div class="writeup-content" markdown="1">
+\<div class="writeup-content" markdown="1">
 
 ## 01 / Reconnaissance
 
@@ -40,11 +20,11 @@ nmap -sC -sV -p- --min-rate 5000 -oN nmap.txt 10.129.213.109
 
 Tarama sonucunda aşağıdaki portlar tespit edildi:
 
-| Port | Servis | Açıklama |
-|---|---|---|
-| 21 | FTP | File Transfer Protocol |
-| 22 | SSH | Secure Shell |
-| 80 | HTTP | Web Server |
+| Port | Servis | Açıklama               |
+| ---- | ------ | ---------------------- |
+| 21   | FTP    | File Transfer Protocol |
+| 22   | SSH    | Secure Shell           |
+| 80   | HTTP   | Web Server             |
 
 Özellikle HTTP servisinin incelenmesi için web uygulamasına geçildi.
 
@@ -147,15 +127,15 @@ Böylece makine tamamlandı.
 
 ## 07 / Attack Chain
 
-| Aşama | Bulgu / Teknik |
-|---|---|
-| Reconnaissance | Nmap ile açık portların tespiti |
-| Enumeration | HTTP servisinin incelenmesi |
-| Initial Discovery | IDOR zafiyeti |
-| Credential Exposure | PCAP dosyasında FTP bilgilerinin bulunması |
-| Initial Access | SSH ile `nathan` kullanıcısına erişim |
-| Privilege Escalation | Linux Capabilities / `cap_setuid` |
-| Final Access | Root shell |
+| Aşama                | Bulgu / Teknik                             |
+| -------------------- | ------------------------------------------ |
+| Reconnaissance       | Nmap ile açık portların tespiti            |
+| Enumeration          | HTTP servisinin incelenmesi                |
+| Initial Discovery    | IDOR zafiyeti                              |
+| Credential Exposure  | PCAP dosyasında FTP bilgilerinin bulunması |
+| Initial Access       | SSH ile `nathan` kullanıcısına erişim      |
+| Privilege Escalation | Linux Capabilities / `cap_setuid`          |
+| Final Access         | Root shell                                 |
 
 ## 08 / Remediation
 
@@ -171,4 +151,14 @@ Bu makinede karşılaşılan güvenlik sorunlarının önüne geçmek için:
 
 Bu makinede özellikle üç önemli konu üzerinde pratik kazanıldı:
 
-- **IDOR:** Nesne referanslarının değiştirilmesiyle yet
+- **IDOR:** Nesne referanslarının değiştirilmesiyle yetkisiz verilere erişilebilmesi.
+- **Credential Exposure:** Ağ trafiğinin incelenmesiyle hassas kimlik bilgilerinin ortaya çıkarılması.
+- **Linux Capabilities:** Yanlış yapılandırılmış yeteneklerin ayrıcalık yükseltmeye neden olabilmesi.
+
+Cap makinesi, web uygulaması üzerindeki bir erişim kontrolü probleminin sistem seviyesinde erişime nasıl dönüşebileceğini gösteren güzel bir örnekti.
+
+---
+
+\<a href="{{ '/' | relative_url }}">← Ana Sayfaya Dön\</a>
+
+\</div>
