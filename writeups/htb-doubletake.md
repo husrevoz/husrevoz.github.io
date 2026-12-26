@@ -40,8 +40,10 @@ nmap -sC -sV -p- --min-rate 5000 -oN nmap_initial.txt 10.129.223.168
 
 Tarama sonucunda 2 adet açık TCP portu tespit edildi:
 
-- **22/tcp** — SSH
-- **80/tcp** — HTTP (Web Uygulaması)
+| Port | Servis |
+|---|---|
+| 22/tcp | SSH |
+| 80/tcp | HTTP |
 
 ---
 
@@ -149,4 +151,10 @@ cat root.txt
 
 **Kimlik Bilgisi Güvenliği:** Konteyner imajları veya kullanıcı profilleri içerisinde düz metin ya da yalnızca Base64 ile kodlanmış parolalar saklanmamalıdır.
 
-**Docker Engine Güncellemesi:** CVE
+**Docker Engine Güncellemesi:** CVE-2026-41567 konteyner kaçışı zafiyetini önlemek için Docker Engine sürümü 29.5.1 veya üzerine güncellenmeli ve arşiv açma işlemleri izole ortamlarda yürütülmelidir.
+
+---
+
+<a href="{{ '/' | relative_url }}">← Ana Sayfaya Dön</a>
+
+</div>
