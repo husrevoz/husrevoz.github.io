@@ -286,6 +286,166 @@ a {
 
   .site-footer {
     gap: 12px;
+    
+/* ================================
+   WRITE-UP PAGE STYLING
+================================ */
+
+.page-container > h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(34px, 5vw, 52px);
+  line-height: 1.15;
+  letter-spacing: -2px;
+  margin: 75px 0 30px;
+  color: var(--text);
+}
+
+.page-container > h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 29px;
+  letter-spacing: -1px;
+  margin-top: 55px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-container h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 21px;
+  margin-top: 35px;
+}
+
+.page-container p,
+.page-container li {
+  color: #c4c4c4;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.page-container strong {
+  color: var(--text);
+}
+
+.page-container a {
+  color: var(--accent);
+}
+
+.page-container a:hover {
+  text-decoration: underline;
+}
+
+.page-container ul,
+.page-container ol {
+  padding-left: 25px;
+}
+
+.page-container li {
+  margin-bottom: 8px;
+}
+
+/* Tables */
+
+.page-container table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 28px 0;
+  background: var(--surface);
+  font-size: 13px;
+}
+
+.page-container th {
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  text-align: left;
+  letter-spacing: .5px;
+}
+
+.page-container th,
+.page-container td {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+}
+
+.page-container td {
+  color: #c4c4c4;
+}
+
+/* Code blocks */
+
+.page-container pre {
+  background: #111111;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  padding: 22px;
+  margin: 24px 0;
+  overflow-x: auto;
+  border-radius: 4px;
+  line-height: 1.7;
+}
+
+.page-container pre code {
+  color: #e5e5e5;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  background: transparent;
+  padding: 0;
+}
+
+.page-container :not(pre) > code {
+  background: #222222;
+  color: var(--accent);
+  padding: 3px 6px;
+  border-radius: 3px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+/* Blockquotes */
+
+.page-container blockquote {
+  margin: 25px 0;
+  padding: 12px 22px;
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+/* Horizontal separators */
+
+.page-container hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 45px 0;
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+  .page-container > h1 {
+    margin-top: 45px;
+    letter-spacing: -1px;
+  }
+
+  .page-container > h2 {
+    font-size: 24px;
+  }
+
+  .page-container table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .page-container pre {
+    padding: 15px;
+  }
+
+  .page-container pre code {
+    font-size: 11px;
+  }
+}
+
     flex-direction: column;
   }
 }
