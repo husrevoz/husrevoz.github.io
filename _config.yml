@@ -1,6 +1,9 @@
 title: "husrevoz."
 description: "Security Research | Web Application Security | HTB Write-ups"
 
+markdown: kramdown
+highlighter: rouge
+
 plugins:
   - jekyll-remote-theme
 
