@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>
+  <meta name="description" content="{{ site.description }}">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="logo" href="{{ '/' | relative_url }}">husrevoz<span>.</span></a>
+
+    <nav>
+      <a href="{{ '/' | relative_url }}">HOME</a>
+      <a href="{{ '/#writeups' | relative_url }}">WRITE-UPS</a>
+      <a href="{{ '/#about' | relative_url }}">ABOUT</a>
+      <a href="https://github.com/husrevoz" target="_blank" rel="noopener">GITHUB ↗</a>
+    </nav>
+  </header>
+
+  <main class="page-container">
+    {{ content }}
+  </main>
+</body>
+</html>
