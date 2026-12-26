@@ -1,29 +1,37 @@
----
-layout: post
-title: "Hack The Box - Connected"
-date: 2026-12-26
-categories: [HTB, Linux]
-tags: [FreePBX, SQL Injection, RCE, CVE-2025-57819, CVE-2025-61678, incron, Privilege Escalation]
----
-
-# Hack The Box - Connected
-
-## Makine Bilgileri
-
-| Özellik | Değer |
-|---|---|
-| Platform | Hack The Box |
-| Makine | Connected |
-| İşletim Sistemi | Linux |
-| Zorluk | Easy |
-| IP Adresi | 10.129.245.100 |
-| Domain | connected.htb |
-| İlk Erişim | FreePBX SQL Injection → RCE |
-| Yetki Yükseltme | incron / Yazılabilir Yapılandırma Dosyası |
 
 ---
+layout: default
+title: HTB - Connected
+---
 
-## 1. Keşif (Reconnaissance)
+<div class="writeup-header">
+  <span class="section-index">HACK THE BOX / RETIRED MACHINE</span>
+  <h1>Connected<span style="color: var(--accent)">.</span></h1>
+  <p>FreePBX · SQL Injection · RCE · Incron · Privilege Escalation</p>
+</div>
+
+<div class="machine-info">
+  <div class="info-item">
+    <span>PLATFORM</span>
+    <strong>Hack The Box</strong>
+  </div>
+  <div class="info-item">
+    <span>OS</span>
+    <strong>Linux</strong>
+  </div>
+  <div class="info-item">
+    <span>DIFFICULTY</span>
+    <strong class="accent-text">EASY</strong>
+  </div>
+  <div class="info-item">
+    <span>STATUS</span>
+    <strong>RETIRED</strong>
+  </div>
+</div>
+
+<div class="writeup-content">
+
+## 01 / Reconnaissance
 
 İlk aşamada hedef makinenin açık portlarını ve çalışan servislerini belirlemek için Nmap taraması gerçekleştirdik.
 
@@ -49,7 +57,7 @@ Böylece uygulamaya IP adresi yerine domain üzerinden erişebilir hâle geldik.
 
 ---
 
-## 2. Web Uygulamasının İncelenmesi (Enumeration)
+## 02 / Web Application Enumeration
 
 Web uygulamasını incelediğimizde FreePBX kullandığını tespit ettik.
 
@@ -65,14 +73,14 @@ Araştırmalarımız sonucunda Endpoint Manager modülünü etkileyen kimlik do�
 
 İlgili güvenlik açıkları:
 
-- CVE-2025-57819 – Kimlik doğrulaması gerektirmeyen SQL Injection.
-- CVE-2025-61678 – Dosya yükleme üzerinden kod çalıştırılmasına imkân sağlayan güvenlik açığı.
+- **CVE-2025-57819:** Kimlik doğrulaması gerektirmeyen SQL Injection.
+- **CVE-2025-61678:** Dosya yükleme üzerinden kod çalıştırılmasına imkân sağlayan güvenlik açığı.
 
 ---
 
-## 3. İlk Erişim (Initial Access)
+## 03 / Initial Access
 
-### CVE-2025-57819 – SQL Injection
+### CVE-2025-57819 — SQL Injection
 
 İlk güvenlik açığı, Endpoint Manager modülündeki SQL Injection zafiyetiydi.
 
@@ -80,7 +88,7 @@ Bu açık sayesinde kimlik doğrulaması olmadan FreePBX veritabanına müdahale
 
 Kullanılan exploit, veritabanına yeni bir yönetici hesabı ekleyerek yönetim paneline erişim sağladı.
 
-### CVE-2025-61678 – Dosya Yükleme ve RCE
+### CVE-2025-61678 — File Upload & RCE
 
 İlk açıktan yararlanarak kimlik doğrulaması sağladıktan sonra ikinci güvenlik açığını kullandık.
 
@@ -166,7 +174,7 @@ Böylece hedef sisteme `asterisk` kullanıcısı olarak erişim sağladık.
 
 ---
 
-## 4. User Flag
+## 04 / User Flag
 
 Hedef sistemde erişim sağladıktan sonra kullanıcı bayrağının bulunduğu dosyayı aradık.
 
@@ -190,11 +198,11 @@ Böylece User Flag elde edildi.
 
 ---
 
-## 5. Yetki Yükseltme (Privilege Escalation)
+## 05 / Privilege Escalation
 
 `asterisk` kullanıcısı olarak erişim sağladıktan sonra sistem üzerinde yetki yükseltme imkânlarını araştırmaya başladık.
 
-### 5.1. incrond Servisinin Tespit Edilmesi
+### 5.1 — incrond Servisinin Tespit Edilmesi
 
 Sistem üzerinde yaptığımız incelemelerde `incrond` servisinin çalıştığını fark ettik.
 
@@ -214,7 +222,7 @@ root ... /usr/sbin/incrond
 
 Burada dikkat çeken nokta, servisin root kullanıcısı tarafından çalıştırılmasıydı.
 
-### 5.2. Incron Kurallarının İncelenmesi
+### 5.2 — Incron Kurallarının İncelenmesi
 
 Incron yapılandırma dosyalarını incelemek için aşağıdaki komutu kullandık:
 
@@ -246,7 +254,7 @@ Dosyanın sahibi `asterisk` olduğu için mevcut kullanıcımız bu dosyaya yaza
 
 Bu durum, root tarafından çalışan bir mekanizmayı tetikleyebilmemizi sağlıyordu.
 
-### 5.3. Root Yetkisiyle Çalışan Betiğin İncelenmesi
+### 5.3 — Root Yetkisiyle Çalışan Betiğin İncelenmesi
 
 Incron tarafından çalıştırılan betiği inceledik:
 
@@ -279,7 +287,7 @@ Bizim için önemli olan satır şuydu:
 
 Bu satır, DAHDI servisinin yeniden başlatıldığını gösteriyordu.
 
-### 5.4. Yazılabilir Yapılandırma Dosyasının Bulunması
+### 5.4 — Yazılabilir Yapılandırma Dosyasının Bulunması
 
 DAHDI servisinin hangi yapılandırma dosyasını kullandığını anlamak için servis betiğini inceledik:
 
@@ -338,7 +346,7 @@ init.conf dosyasının root yetkisiyle yüklenmesi
 Root yetkisiyle komut çalıştırılması
 ```
 
-### 5.5. Incron Olayının Tetiklenmesi
+### 5.5 — Incron Olayının Tetiklenmesi
 
 Root yetkisiyle reverse shell bağlantısı alabilmek için Kali makinemizde 9001 portunu dinlemeye aldık:
 
@@ -366,7 +374,7 @@ Böylece root yetkisiyle yeni bir bağlantı elde ettik.
 
 ---
 
-## 6. Root Flag
+## 06 / Root Flag
 
 Root shell elde ettikten sonra yetkimizi doğrulamak için aşağıdaki komutu kullandık:
 
@@ -390,7 +398,7 @@ Böylece makine üzerinde root erişimi elde edilmiş oldu.
 
 ---
 
-## 7. Öğrendiklerimiz (Key Takeaways)
+## 07 / Key Takeaways
 
 Connected makinesi boyunca birçok önemli güvenlik konusuyla karşılaştık:
 
@@ -405,4 +413,6 @@ Bu makineden çıkardığımız en önemli ders, yetki yükseltmenin her zaman k
 
 ---
 
-[Ana Sayfaya Dön](https://husrevoz.github.io/)
+[← Ana Sayfaya Dön](../index.html)
+
+</div>
