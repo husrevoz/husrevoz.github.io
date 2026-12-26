@@ -428,5 +428,5 @@ Bu makineden çıkardığımız en önemli ders, yetki yükseltmenin her zaman k
 
 ---
 
-[← Ana Sayfaya Dön]({{ '/' | relative_url }})
+[← Ana Sayfaya Dön](https://husrevoz.github.io/)
 
