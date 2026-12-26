@@ -1,27 +1,42 @@
 ---
 layout: default
-title: HTB - TwoMillion Writeup
+title: HTB - TwoMillion
 ---
 
-# [HTB] TwoMillion — Makine Çözümü
+<div class="writeup-header">
+  <span class="section-index">HACK THE BOX / RETIRED MACHINE</span>
+  <h1>TwoMillion<span style="color: var(--accent)">.</span></h1>
+  <p>API Enumeration · Mass Assignment · Command Injection · OverlayFS · Privilege Escalation</p>
+</div>
+
+<div class="machine-info">
+  <div class="info-item">
+    <span>PLATFORM</span>
+    <strong>Hack The Box</strong>
+  </div>
+  <div class="info-item">
+    <span>OS</span>
+    <strong>Linux</strong>
+  </div>
+  <div class="info-item">
+    <span>DIFFICULTY</span>
+    <strong class="accent-text">EASY</strong>
+  </div>
+  <div class="info-item">
+    <span>TARGET IP</span>
+    <strong>10.129.229.174</strong>
+  </div>
+</div>
+
+<div class="writeup-content" markdown="1">
 
 TwoMillion, Hack The Box üzerinde Linux tabanlı Easy seviyesinde bir makinedir. Makinenin çözümünde web uygulaması üzerinde gerçekleştirilen keşif çalışmaları, API güvenlik kontrollerindeki eksiklikler ve Linux çekirdeğindeki yerel yetki yükseltme zafiyeti ön plana çıkmaktadır.
 
 Bu çözümde öncelikle davet kodu mekanizması incelenerek web uygulamasına kayıt olunmuş, ardından API uç noktaları analiz edilerek Mass Assignment ve Command Injection zafiyetleri keşfedilmiştir. Elde edilen bilgilerle SSH erişimi sağlanmış ve son aşamada OverlayFS kaynaklı CVE-2023-0386 kullanılarak yetki yükseltme gerçekleştirilmiştir.
 
-| Özellik | Detay |
-| :--- | :--- |
-| **Platform** | Hack The Box (Retired) |
-| **Hedef IP** | `10.129.229.174` |
-| **Alan Adı** | `2million.htb` |
-| **İşletim Sistemi** | Linux |
-| **Zorluk** | Easy |
-| **Açık Portlar** | 22 (SSH), 80 (HTTP) |
-| **Zafiyetler** | API Enumeration, Mass Assignment, Broken Access Control, Command Injection, CVE-2023-0386 (OverlayFS) |
-
 ---
 
-## 1. Keşif ve Ağ Taraması (Reconnaissance)
+## 01 / Keşif ve Ağ Taraması
 
 Bir sızma testinde ilk aşama, hedef sistemin dışarıya açık servislerini ve saldırı yüzeyini belirlemektir. Bu nedenle OpenVPN bağlantısı kurulduktan sonra hedef IP üzerinde Nmap ile kapsamlı port taraması gerçekleştirildi.
 
@@ -31,11 +46,11 @@ nmap -sC -sV -p- --min-rate 5000 -oN nmap_initial.txt 10.129.229.174
 
 Kullanılan parametreler:
 
-* `-sC`: Nmap'in varsayılan NSE betiklerini çalıştırır.
-* `-sV`: Açık portlarda çalışan servislerin sürümlerini tespit etmeye çalışır.
-* `-p-`: 1-65535 arasındaki tüm TCP portlarını tarar.
-* `--min-rate 5000`: Tarama sırasında saniyede en az 5000 paket gönderilmesini hedefler.
-* `-oN`: Tarama sonuçlarını normal metin formatında dosyaya kaydeder.
+- `-sC`: Nmap'in varsayılan NSE betiklerini çalıştırır.
+- `-sV`: Açık portlarda çalışan servislerin sürümlerini tespit etmeye çalışır.
+- `-p-`: 1-65535 arasındaki tüm TCP portlarını tarar.
+- `--min-rate 5000`: Tarama sırasında saniyede en az 5000 paket gönderilmesini hedefler.
+- `-oN`: Tarama sonuçlarını normal metin formatında dosyaya kaydeder.
 
 Tarama sonucunda iki açık TCP portu tespit edildi:
 
@@ -46,7 +61,7 @@ Tarama sonucunda iki açık TCP portu tespit edildi:
 
 İlk aşamada 80 numaralı port üzerinden web uygulaması incelenmeye başlandı.
 
-### 1.1. Alan Adının Yapılandırılması
+### 1.1 / Alan Adının Yapılandırılması
 
 Web uygulamasına erişim sırasında makinenin `2million.htb` alan adını kullandığı görüldü.
 
@@ -72,7 +87,7 @@ Web uygulamasının Hack The Box temasını kullanan bir platform olduğu görü
 
 ---
 
-## 2. Web Uygulaması ve Invite Code Analizi
+## 02 / Web Uygulaması ve Invite Code Analizi
 
 Uygulamanın kayıt sayfasında hesap oluşturabilmek için bir davet kodu (Invite Code) istendiği görüldü.
 
@@ -88,7 +103,7 @@ JavaScript dosyalarının incelenmesi, istemci tarafında kullanılan API uç no
 
 Dosya içerisinde davet kodu oluşturma işlemiyle ilişkili API çağrıları bulundu.
 
-### 2.1. Invite API Uç Noktasının İncelenmesi
+### 2.1 / Invite API Uç Noktasının İncelenmesi
 
 İlk olarak davet kodu oluşturma yöntemini öğrenmek için aşağıdaki endpoint'e istek gönderildi:
 
@@ -110,7 +125,7 @@ Hello -> Uryyb
 
 Elde edilen talimatlar ROT13 yöntemiyle çözümlendi ve davet kodunun nasıl üretileceği öğrenildi.
 
-### 2.2. Davet Kodunun Oluşturulması
+### 2.2 / Davet Kodunun Oluşturulması
 
 Talimatlar doğrultusunda davet kodu üretmek için aşağıdaki API endpoint'i kullanıldı:
 
@@ -136,7 +151,7 @@ Bu aşamada önemli olan nokta, istemci tarafındaki JavaScript dosyalarının i
 
 ---
 
-## 3. API Enumeration ve Yetkilendirme Analizi
+## 03 / API Enumeration ve Yetkilendirme Analizi
 
 Uygulamaya giriş yapıldıktan sonra yalnızca web arayüzündeki özelliklerle yetinilmedi. Uygulamanın arka planda kullandığı API uç noktaları araştırılmaya başlandı.
 
@@ -187,7 +202,7 @@ Yapılan incelemede yönetici ayarlarını değiştirmek için kullanılan endpo
 
 ---
 
-## 4. Mass Assignment ve Broken Access Control
+## 04 / Mass Assignment ve Broken Access Control
 
 İnceleme sırasında aşağıdaki endpoint bulundu:
 
@@ -201,7 +216,7 @@ Burada dikkat çeken nokta, uygulamanın istemciden gelen verileri nasıl işled
 
 Bu durum **Mass Assignment** zafiyetine işaret etmektedir.
 
-### 4.1. Mass Assignment Nedir?
+### 4.1 / Mass Assignment Nedir?
 
 Mass Assignment, uygulamanın kullanıcıdan aldığı parametreleri yeterli filtreleme ve yetkilendirme kontrolü olmadan doğrudan bir veri nesnesine aktarması sonucunda oluşur.
 
@@ -218,7 +233,7 @@ Ancak uygulama `is_admin` gibi kritik alanları da aynı mekanizmayla güncellem
 
 Bu makinede de benzer bir durum tespit edildi.
 
-### 4.2. Yetki Alanının Manipüle Edilmesi
+### 4.2 / Yetki Alanının Manipüle Edilmesi
 
 Kendi hesabı üzerinden gönderilen güncelleme isteği incelendi ve istek gövdesine aşağıdaki alan eklendi:
 
@@ -247,7 +262,7 @@ Buradaki önemli ayrıntı, yalnızca arayüzde yönetici seçeneklerinin görü
 
 ---
 
-## 5. Command Injection ve Remote Code Execution
+## 05 / Command Injection ve Remote Code Execution
 
 Yönetici yetkisi elde edildikten sonra yönetici API uç noktaları tekrar incelendi.
 
@@ -263,7 +278,7 @@ Ancak istek içerisinde gönderilen `username` parametresinin sunucu tarafında 
 
 Bu durum komut enjeksiyonu açısından test edildi.
 
-### 5.1. Command Injection Nedir?
+### 5.1 / Command Injection Nedir?
 
 Command Injection, bir web uygulamasının kullanıcıdan aldığı verileri uygun şekilde doğrulamadan işletim sistemi komutlarına eklemesi sonucunda ortaya çıkar.
 
@@ -279,7 +294,7 @@ Linux üzerinde `;` karakteri iki komutun art arda çalıştırılmasını sağl
 
 Bu nedenle kullanıcı girdisinin komut içerisinde nasıl kullanıldığını test etmek için basit bir komut enjeksiyonu denemesi gerçekleştirildi.
 
-### 5.2. Komut Çalıştırmanın Doğrulanması
+### 5.2 / Komut Çalıştırmanın Doğrulanması
 
 Aşağıdaki JSON verisi endpoint'e gönderildi:
 
@@ -310,13 +325,13 @@ whoami
 
 Böylece web uygulaması üzerinde **Remote Code Execution (RCE)** elde edilmiş oldu.
 
-Ancak bu aşamada elde edilen erişim doğrudan root yetkisi değildi. Komutlar düşük yetkili web sunucusu kullanıcısı üzerinden çalışıyordu.
+Ancak bu aşamada elde edilen erişim doğrudan root yetkisi değildi. Komutlar düşük yetkili web sunucusu kullanıcısı üzerinden çalıştırılıyordu.
 
 Bu ayrım, sonraki aşamalarda yetki yükseltme zincirini anlamak açısından önemlidir.
 
 ---
 
-## 6. Hassas Bilgi Keşfi ve SSH Erişimi
+## 06 / Hassas Bilgi Keşfi ve SSH Erişimi
 
 Command Injection üzerinden komut çalıştırılabildiği doğrulandıktan sonra hedef sistemdeki uygulama dosyaları incelendi.
 
@@ -343,7 +358,7 @@ DB_PASSWORD=REDACTED
 
 Güvenlik nedeniyle gerçek parola yayımlanmamıştır.
 
-### 6.1. Credential Reuse
+### 6.1 / Credential Reuse
 
 Yapılandırma dosyasında bulunan kimlik bilgileri, farklı servislerde aynı parolanın kullanılıp kullanılmadığını araştırmak için değerlendirildi.
 
@@ -363,7 +378,7 @@ Böylece web uygulamasında elde edilen düşük yetkili komut çalıştırma er
 
 ---
 
-## 7. Sistem İncelemesi ve Kernel Enumeration
+## 07 / Sistem İncelemesi ve Kernel Enumeration
 
 SSH erişimi sağlandıktan sonra sistemin işletim sistemi ve çekirdek bilgileri incelendi.
 
@@ -389,31 +404,31 @@ Bu inceleme sırasında OverlayFS ile ilişkili **CVE-2023-0386** zafiyeti dikka
 
 ---
 
-## 8. Yetki Yükseltme (Privilege Escalation) — CVE-2023-0386
+## 08 / Yetki Yükseltme — CVE-2023-0386
 
 CVE-2023-0386, Linux çekirdeğinde OverlayFS dosya sistemiyle ilişkili bir yetki yükseltme zafiyetidir.
 
 Bu zafiyet, OverlayFS'in dosya sistemi katmanları arasında dosya sahipliği ve yetki bilgilerini işlerken ortaya çıkan hatalı kontrollerden yararlanır.
 
-### 8.1. OverlayFS Nedir?
+### 8.1 / OverlayFS Nedir?
 
 OverlayFS, Linux üzerinde farklı dosya sistemi dizinlerini birleştirerek tek bir görünüm altında sunabilen bir dosya sistemi mekanizmasıdır.
 
 Temel olarak üç bileşen üzerinden çalışır:
 
-* **Lower:** Salt okunur temel dosya sistemi katmanı.
-* **Upper:** Değişikliklerin ve yeni dosyaların tutulduğu katman.
-* **Merged:** Lower ve Upper katmanlarının birleştirilmiş görünümü.
+- **Lower:** Salt okunur temel dosya sistemi katmanı.
+- **Upper:** Değişikliklerin ve yeni dosyaların tutulduğu katman.
+- **Merged:** Lower ve Upper katmanlarının birleştirilmiş görünümü.
 
 OverlayFS özellikle container teknolojilerinde ve Linux tabanlı sistemlerde yaygın olarak kullanılır.
 
 CVE-2023-0386 zafiyetinde, dosya sahipliği ve SetUID gibi izin bilgilerinin hatalı işlenmesinden yararlanılarak yetki yükseltme gerçekleştirilebilir.
 
-### 8.2. Exploit Araştırması
+### 8.2 / Exploit Araştırması
 
 Zafiyeti test etmek için aşağıdaki PoC deposu kullanıldı:
 
-[https://github.com/xkaneiki/CVE-2023-0386](https://github.com/xkaneiki/CVE-2023-0386)
+[GitHub — CVE-2023-0386 PoC](https://github.com/xkaneiki/CVE-2023-0386)
 
 Exploit dosyaları yerel makinede hazırlandıktan sonra hedef sisteme aktarıldı.
 
@@ -427,7 +442,7 @@ Ardından hedef makinede exploit dizinine geçildi:
 cd /tmp/CVE-2023-0386
 ```
 
-### 8.3. Exploit'in Derlenmesi
+### 8.3 / Exploit'in Derlenmesi
 
 PoC deposunda bulunan kaynak kodların çalıştırılabilir dosyalara dönüştürülmesi gerekiyordu.
 
@@ -447,7 +462,7 @@ Derleme işlemi sonucunda aşağıdaki dosyalar oluşturuldu:
 
 Derleme sırasında bazı uyarılar görülse de gerekli çalıştırılabilir dosyalar başarıyla oluşturuldu.
 
-### 8.4. Exploit'in Çalıştırılması
+### 8.4 / Exploit'in Çalıştırılması
 
 Exploit'in çalışması için iki ayrı SSH oturumu kullanıldı.
 
@@ -495,7 +510,7 @@ Bu işlemle makinenin son aşaması tamamlandı.
 
 ---
 
-## 9. Saldırı Zincirinin Özeti
+## 09 / Saldırı Zincirinin Özeti
 
 TwoMillion makinesindeki saldırı zinciri, birbirini takip eden birkaç farklı güvenlik probleminin bir araya gelmesiyle tamamlandı.
 
@@ -515,7 +530,7 @@ Bu makinede dikkat çeken nokta, tek bir zafiyetin doğrudan root erişimi sağl
 
 ---
 
-## 10. Güvenlik Önerileri (Remediation)
+## 10 / Güvenlik Önerileri
 
 Makinede tespit edilen güvenlik problemlerinin giderilmesi için aşağıdaki önlemler uygulanmalıdır.
 
@@ -549,21 +564,23 @@ Web uygulaması süreçleri ve servis hesapları yalnızca ihtiyaç duydukları 
 
 ---
 
-## 11. Öğrendiklerim
+## 11 / Öğrendiklerim
 
 TwoMillion çözümü sırasında özellikle aşağıdaki konularda pratik kazanıldı:
 
-* Nmap ile servis ve port keşfi.
-* JavaScript dosyaları üzerinden API uç noktalarının keşfedilmesi.
-* ROT13 ve Base64 kodlama yöntemlerinin incelenmesi.
-* HTTP istekleri ve API yanıtlarının analiz edilmesi.
-* Mass Assignment ve Broken Access Control zafiyetlerinin anlaşılması.
-* Command Injection üzerinden uzaktan komut çalıştırmanın doğrulanması.
-* Linux yapılandırma dosyalarında hassas bilgi araştırılması.
-* SSH üzerinden sistem erişimi.
-* Linux kernel zafiyetlerinin araştırılması.
-* OverlayFS ve CVE-2023-0386 kullanılarak yerel yetki yükseltme.
+- Nmap ile servis ve port keşfi.
+- JavaScript dosyaları üzerinden API uç noktalarının keşfedilmesi.
+- ROT13 ve Base64 kodlama yöntemlerinin incelenmesi.
+- HTTP istekleri ve API yanıtlarının analiz edilmesi.
+- Mass Assignment ve Broken Access Control zafiyetlerinin anlaşılması.
+- Command Injection üzerinden uzaktan komut çalıştırmanın doğrulanması.
+- Linux yapılandırma dosyalarında hassas bilgi araştırılması.
+- SSH üzerinden sistem erişimi.
+- Linux kernel zafiyetlerinin araştırılması.
+- OverlayFS ve CVE-2023-0386 kullanılarak yerel yetki yükseltme.
 
 ---
 
-[&lt;- Ana Sayfaya Dön](../index.html)
+<a href="{{ '/' | relative_url }}">← Ana Sayfaya Dön</a>
+
+</div>
