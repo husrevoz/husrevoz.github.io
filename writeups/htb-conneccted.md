@@ -1,37 +1,24 @@
 
 ---
 layout: default
-title: HTB - Connected
+title: "HTB - Connected"
+permalink: /writeups/connected/
 ---
 
-<div class="writeup-header">
-  <span class="section-index">HACK THE BOX / RETIRED MACHINE</span>
-  <h1>Connected<span style="color: var(--accent)">.</span></h1>
-  <p>FreePBX · SQL Injection · RCE · Incron · Privilege Escalation</p>
-</div>
+# Hack The Box - Connected
 
-<div class="machine-info">
-  <div class="info-item">
-    <span>PLATFORM</span>
-    <strong>Hack The Box</strong>
-  </div>
-  <div class="info-item">
-    <span>OS</span>
-    <strong>Linux</strong>
-  </div>
-  <div class="info-item">
-    <span>DIFFICULTY</span>
-    <strong class="accent-text">EASY</strong>
-  </div>
-  <div class="info-item">
-    <span>STATUS</span>
-    <strong>RETIRED</strong>
-  </div>
-</div>
+| Özellik | Detay |
+| :--- | :--- |
+| **Platform** | Hack The Box |
+| **İşletim Sistemi** | Linux |
+| **Zorluk** | Easy |
+| **Durum** | Retired |
+| **Hedef IP** | 10.129.245.100 |
+| **Odak Noktası** | FreePBX, SQL Injection, RCE, Incron, Privilege Escalation |
 
-<div class="writeup-content">
+---
 
-## 01 / Reconnaissance
+## 1. Keşif ve Port Taraması (Reconnaissance)
 
 İlk aşamada hedef makinenin açık portlarını ve çalışan servislerini belirlemek için Nmap taraması gerçekleştirdik.
 
@@ -39,7 +26,7 @@ title: HTB - Connected
 nmap -sC -sV 10.129.245.100
 ```
 
-Tarama sonucunda hedef üzerinde bir web sunucusunun çalıştığını tespit ettik. Daha detaylı inceleme sonucunda web uygulamasının FreePBX kullandığını gördük.
+Tarama sonucunda hedef üzerinde çalışan web servisini tespit ettik. Daha detaylı inceleme sonucunda web uygulamasının FreePBX kullandığını gördük.
 
 Hedefin IP adresine eriştiğimizde web sunucusu bizi aşağıdaki domaine yönlendirdi:
 
@@ -55,9 +42,7 @@ echo "10.129.245.100 connected.htb" | sudo tee -a /etc/hosts
 
 Böylece uygulamaya IP adresi yerine domain üzerinden erişebilir hâle geldik.
 
----
-
-## 02 / Web Application Enumeration
+## 2. Web Uygulaması İncelemesi (Enumeration)
 
 Web uygulamasını incelediğimizde FreePBX kullandığını tespit ettik.
 
@@ -69,18 +54,16 @@ FreePBX 16.0.40.7
 
 Sürüm bilgisinin belirlenmesi, uygulamanın bilinen güvenlik açıklarını araştırabilmemiz açısından önemliydi.
 
-Araştırmalarımız sonucunda Endpoint Manager modülünü etkileyen kimlik doğrulaması gerektirmeyen bir SQL Injection açığı tespit ettik.
-
-İlgili güvenlik açıkları:
+Araştırmalarımız sonucunda FreePBX'i etkileyen iki güvenlik açığı üzerinde durduk:
 
 - **CVE-2025-57819:** Kimlik doğrulaması gerektirmeyen SQL Injection.
-- **CVE-2025-61678:** Dosya yükleme üzerinden kod çalıştırılmasına imkân sağlayan güvenlik açığı.
+- **CVE-2025-61678:** Dosya yükleme mekanizması üzerinden kod çalıştırılmasına imkân sağlayan güvenlik açığı.
 
----
+Bu iki açığın birlikte kullanılması, hedef sistemde ilk erişimi elde etmemizi sağlayacaktı.
 
-## 03 / Initial Access
+## 3. İlk Erişim (Initial Access)
 
-### CVE-2025-57819 — SQL Injection
+### 3.1. SQL Injection — CVE-2025-57819
 
 İlk güvenlik açığı, Endpoint Manager modülündeki SQL Injection zafiyetiydi.
 
@@ -88,13 +71,11 @@ Bu açık sayesinde kimlik doğrulaması olmadan FreePBX veritabanına müdahale
 
 Kullanılan exploit, veritabanına yeni bir yönetici hesabı ekleyerek yönetim paneline erişim sağladı.
 
-### CVE-2025-61678 — File Upload & RCE
+### 3.2. Dosya Yükleme ve Uzaktan Kod Çalıştırma — CVE-2025-61678
 
-İlk açıktan yararlanarak kimlik doğrulaması sağladıktan sonra ikinci güvenlik açığını kullandık.
+İlk açıktan yararlanarak yönetim paneline erişim sağladıktan sonra ikinci güvenlik açığını kullandık.
 
-Firmware yükleme mekanizmasındaki güvenlik açığı üzerinden web sunucusunun erişebildiği bir konuma PHP webshell yükledik.
-
-Bu sayede hedef sistem üzerinde komut çalıştırabilecek bir yol elde ettik.
+Firmware yükleme mekanizmasındaki güvenlik açığı üzerinden web sunucusunun erişebildiği bir konuma PHP webshell yükledik. Bu sayede hedef sistem üzerinde komut çalıştırabilecek bir yol elde ettik.
 
 Kullandığımız exploit:
 
@@ -172,9 +153,7 @@ uid=999(asterisk) gid=1000(asterisk) groups=1000(asterisk)
 
 Böylece hedef sisteme `asterisk` kullanıcısı olarak erişim sağladık.
 
----
-
-## 04 / User Flag
+## 4. Kullanıcı Bayrağı (User Flag)
 
 Hedef sistemde erişim sağladıktan sonra kullanıcı bayrağının bulunduğu dosyayı aradık.
 
@@ -196,13 +175,11 @@ cat /home/asterisk/user.txt
 
 Böylece User Flag elde edildi.
 
----
-
-## 05 / Privilege Escalation
+## 5. Yetki Yükseltme (Privilege Escalation)
 
 `asterisk` kullanıcısı olarak erişim sağladıktan sonra sistem üzerinde yetki yükseltme imkânlarını araştırmaya başladık.
 
-### 5.1 — incrond Servisinin Tespit Edilmesi
+### 5.1. Incrond Servisinin Tespit Edilmesi
 
 Sistem üzerinde yaptığımız incelemelerde `incrond` servisinin çalıştığını fark ettik.
 
@@ -222,7 +199,7 @@ root ... /usr/sbin/incrond
 
 Burada dikkat çeken nokta, servisin root kullanıcısı tarafından çalıştırılmasıydı.
 
-### 5.2 — Incron Kurallarının İncelenmesi
+### 5.2. Incron Kurallarının İncelenmesi
 
 Incron yapılandırma dosyalarını incelemek için aşağıdaki komutu kullandık:
 
@@ -254,7 +231,7 @@ Dosyanın sahibi `asterisk` olduğu için mevcut kullanıcımız bu dosyaya yaza
 
 Bu durum, root tarafından çalışan bir mekanizmayı tetikleyebilmemizi sağlıyordu.
 
-### 5.3 — Root Yetkisiyle Çalışan Betiğin İncelenmesi
+### 5.3. Root Yetkisiyle Çalışan Betiğin İncelenmesi
 
 Incron tarafından çalıştırılan betiği inceledik:
 
@@ -287,7 +264,7 @@ Bizim için önemli olan satır şuydu:
 
 Bu satır, DAHDI servisinin yeniden başlatıldığını gösteriyordu.
 
-### 5.4 — Yazılabilir Yapılandırma Dosyasının Bulunması
+### 5.4. Yazılabilir Yapılandırma Dosyasının Bulunması
 
 DAHDI servisinin hangi yapılandırma dosyasını kullandığını anlamak için servis betiğini inceledik:
 
@@ -322,31 +299,31 @@ Dosyanın sahibi `asterisk` olduğu için mevcut kullanıcımız bu dosyayı de�
 Böylece yetki yükseltme zincirini ortaya çıkardık:
 
 ```text
-asterisk
-    |
-    v
-Yazılabilir /etc/dahdi/init.conf
-    |
-    v
+asterisk kullanıcısı
+       |
+       v
+Yazılabilir init.conf
+       |
+       v
 Root yetkisiyle çalışan incrond
-    |
-    v
+       |
+       v
 Yazılabilir dahdi_restart dosyası
-    |
-    v
-sysadmin_dahdi_restart
-    |
-    v
+       |
+       v
+sysadmin_dahdi_restart betiği
+       |
+       v
 DAHDI servisinin yeniden başlatılması
-    |
-    v
-init.conf dosyasının root yetkisiyle yüklenmesi
-    |
-    v
+       |
+       v
+init.conf dosyasının yüklenmesi
+       |
+       v
 Root yetkisiyle komut çalıştırılması
 ```
 
-### 5.5 — Incron Olayının Tetiklenmesi
+### 5.5. Incron Olayının Tetiklenmesi
 
 Root yetkisiyle reverse shell bağlantısı alabilmek için Kali makinemizde 9001 portunu dinlemeye aldık:
 
@@ -372,9 +349,7 @@ DAHDI servisi yeniden başlatılırken değiştirdiğimiz `init.conf` dosyası y
 
 Böylece root yetkisiyle yeni bir bağlantı elde ettik.
 
----
-
-## 06 / Root Flag
+## 6. Root Erişimi (Root Flag)
 
 Root shell elde ettikten sonra yetkimizi doğrulamak için aşağıdaki komutu kullandık:
 
@@ -396,23 +371,62 @@ cat /root/root.txt
 
 Böylece makine üzerinde root erişimi elde edilmiş oldu.
 
----
+## 7. Saldırı Zinciri (Attack Chain)
 
-## 07 / Key Takeaways
+| Aşama | Bulgu / Teknik |
+| :--- | :--- |
+| Keşif | Nmap port ve servis taraması |
+| Web İncelemesi | FreePBX sürüm tespiti |
+| Zafiyet Tespiti | CVE-2025-57819 SQL Injection |
+| İlk Erişim | Yönetici hesabı oluşturulması |
+| Uzaktan Kod Çalıştırma | CVE-2025-61678 File Upload / RCE |
+| Shell Erişimi | Reverse Shell ile `asterisk` kullanıcısı |
+| Yetki Yükseltme | Incron ve yazılabilir yapılandırma dosyaları |
+| Root Erişimi | Root yetkisiyle komut çalıştırılması |
+
+## 8. Güvenlik Önerileri ve Çözüm Yolları (Remediation)
+
+### SQL Injection ve Kimlik Doğrulama Güvenliği
+
+- SQL sorgularında parametreli sorgular (Prepared Statements) kullanılmalıdır.
+- Kullanıcı girdileri güvenli şekilde doğrulanmalı ve sorgulara doğrudan eklenmemelidir.
+- Yönetim hesaplarının oluşturulması ve değiştirilmesi yetkilendirme kontrolleriyle korunmalıdır.
+- FreePBX ve ilgili modüller güncel güvenlik sürümlerinde tutulmalıdır.
+
+### Dosya Yükleme Güvenliği
+
+- Dosya yüklemelerinde uzantı kontrolünün yanında dosya içeriği de doğrulanmalıdır.
+- Yüklenen dosyalar doğrudan çalıştırılabilir web dizinlerinde tutulmamalıdır.
+- Web sunucusu kullanıcısının dosya sistemi üzerindeki yetkileri sınırlandırılmalıdır.
+- Firmware yükleme işlemleri kimlik doğrulama ve yetkilendirme kontrolleriyle korunmalıdır.
+
+### Linux Yetki ve Dosya İzinleri
+
+- Root yetkisiyle çalışan servislerin kullandığı yapılandırma dosyaları normal kullanıcılar tarafından değiştirilememelidir.
+- `/etc/dahdi/init.conf` gibi kritik dosyaların sahiplik ve izinleri düzenli olarak kontrol edilmelidir.
+- Incron kuralları ve tetikledikleri betikler güvenli şekilde yapılandırılmalıdır.
+- Ayrıcalıklı servisler yalnızca ihtiyaç duydukları minimum yetkilerle çalıştırılmalıdır.
+
+### İzleme ve Güncelleme
+
+- Yetkisiz dosya değişiklikleri izlenmeli ve loglanmalıdır.
+- Şüpheli reverse shell bağlantıları ve beklenmeyen süreçler takip edilmelidir.
+- FreePBX, modülleri ve işletim sistemi güvenlik güncellemeleri düzenli olarak uygulanmalıdır.
+
+## 9. Öğrenilenler (Key Takeaways)
 
 Connected makinesi boyunca birçok önemli güvenlik konusuyla karşılaştık:
 
 - **Sürüm Tespiti:** FreePBX sürümünü belirleyerek bilinen güvenlik açıklarını araştırdık.
-- **SQL Injection:** CVE-2025-57819 sayesinde kimlik doğrulaması olmadan veritabanına müdahale edilebildiğini gördük.
-- **Vulnerability Chaining:** Birden fazla güvenlik açığını zincirleyerek uzaktan kod çalıştırma elde ettik.
+- **SQL Injection:** Kimlik doğrulaması olmadan veritabanına müdahale edilebildiğini gördük.
+- **Zafiyet Zincirleme:** Birden fazla güvenlik açığını bir araya getirerek uzaktan kod çalıştırma elde ettik.
 - **Reverse Shell:** Netcat kullanarak hedef sistemden kendi makinemize bağlantı aldık.
-- **Linux Privilege Escalation:** Yanlış yapılandırılmış incron kurallarının nasıl yetki yükseltme imkânı oluşturabileceğini öğrendik.
-- **Writable Configuration Files:** Root yetkisiyle çalışan bir servis tarafından yüklenen yazılabilir yapılandırma dosyalarının ne kadar kritik olabileceğini gördük.
+- **Linux Yetki Yükseltme:** Yanlış yapılandırılmış incron kurallarının nasıl yetki yükseltme imkânı oluşturabileceğini öğrendik.
+- **Yazılabilir Yapılandırma Dosyaları:** Root yetkisiyle çalışan bir servis tarafından yüklenen yazılabilir yapılandırma dosyalarının ne kadar kritik olabileceğini gördük.
 
 Bu makineden çıkardığımız en önemli ders, yetki yükseltmenin her zaman kernel açıkları üzerinden gerçekleşmediğidir. Yanlış yapılandırılmış otomasyon servisleri ve ayrıcalıklı süreçler tarafından yüklenen yazılabilir dosyalar da root erişimine giden bir yol oluşturabilir.
 
 ---
 
-[← Ana Sayfaya Dön](../index.html)
+[← Ana Sayfaya Dön]({{ '/' | relative_url }})
 
-</div>
