@@ -33,7 +33,7 @@ title: Home
 
 <div class="writeup-grid">
 
-  <a class="writeup-card" href="/writeups/connected">
+  <a class="writeup-card" href="/writeups/htb-connected.html">
     <div class="card-top">
       <span>HTB / 001</span>
       <span class="difficulty">EASY</span>
